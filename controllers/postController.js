@@ -9,7 +9,7 @@ exports.listPosts = async (req, res) => {
     const skip  = (page - 1) * limit;
 
     const [posts, total] = await Promise.all([
-      Post.find().skip(skip).limit(limit),
+      Post.find().populate('userId', 'name email').skip(skip).limit(limit),
       Post.countDocuments(),
     ]);
     res.json({ total, page, limit, posts });
