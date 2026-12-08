@@ -9,7 +9,7 @@ exports.listNotes = async (req, res) => {
     const filter = req.user.role === 'admin' ? {} : { userId: req.user._id };
 
     const [notes, total] = await Promise.all([
-      Note.find(filter).skip(skip).limit(limit),
+      Note.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
       Note.countDocuments(filter),
     ]);
     res.json({ total, page, limit, notes });
