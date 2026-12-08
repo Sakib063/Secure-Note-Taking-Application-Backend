@@ -9,7 +9,7 @@ exports.register = async (req, res) => {
     const { name, email, password, interests } = req.body;
     const user = await User.create({ name, email, password, interests });
     const token = signToken(user._id);
-    res.status(201).json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+    res.status(201).json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role, interests: user.interests } });
   } catch (err) {
     console.error(`[AUTH] Register failed — email: ${req.body?.email} — ${err.message}`);
     res.status(400).json({ message: err.message });
@@ -27,7 +27,7 @@ exports.login = async (req, res) => {
     }
 
     const token = signToken(user._id);
-    res.json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+    res.json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role, interests: user.interests } });
   } catch (err) {
     console.error(`[AUTH] Login error — email: ${req.body?.email} — ${err.stack || err.message}`);
     res.status(500).json({ message: err.message });
