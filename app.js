@@ -13,7 +13,7 @@ app.use('/api/posts', require('./routes/posts'));
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 
 app.use((err, req, res, next) => {
-  console.error(`[ERROR] ${req.method} ${req.originalUrl} →`, err.stack || err.message);
+  console.error(`[ERROR] ${req.method} ${req.originalUrl} —`, err.stack || err.message);
   res.status(err.status || 500).json({ message: err.message || 'Internal server error' });
 });
 
@@ -25,6 +25,6 @@ mongoose
     app.listen(PORT, () => console.log(`[SERVER] Running on port ${PORT}`));
   })
   .catch((err) => {
-    console.error('[DB] Connection failed:', err.stack || err.message);
+    console.error('[DB] Connection failed —', err.stack || err.message);
     process.exit(1);
   });

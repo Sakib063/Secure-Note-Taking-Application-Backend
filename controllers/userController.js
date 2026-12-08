@@ -20,10 +20,7 @@ exports.listUsers = async (req, res) => {
 exports.getUser = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
-    if (!user) {
-      console.warn(`[USERS] getUser — not found, id: ${req.params.id}`);
-      return res.status(404).json({ message: 'User not found' });
-    }
+    if (!user) return res.status(404).json({ message: 'User not found' });
     res.json(user);
   } catch (err) {
     console.error(`[USERS] getUser failed — id: ${req.params.id} — ${err.stack || err.message}`);
@@ -34,7 +31,6 @@ exports.getUser = async (req, res) => {
 exports.createUser = async (req, res) => {
   try {
     const user = await User.create(req.body);
-    console.log(`[USERS] Created user — email: ${user.email}, id: ${user._id}`);
     res.status(201).json(user);
   } catch (err) {
     console.error(`[USERS] createUser failed — email: ${req.body?.email} — ${err.message}`);
@@ -45,15 +41,8 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     delete req.body.password;
-    const user = await User.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    if (!user) {
-      console.warn(`[USERS] updateUser — not found, id: ${req.params.id}`);
-      return res.status(404).json({ message: 'User not found' });
-    }
-    console.log(`[USERS] Updated user — id: ${req.params.id}`);
+    const user = await User.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    if (!user) return res.status(404).json({ message: 'User not found' });
     res.json(user);
   } catch (err) {
     console.error(`[USERS] updateUser failed — id: ${req.params.id} — ${err.message}`);
@@ -64,11 +53,7 @@ exports.updateUser = async (req, res) => {
 exports.deleteUser = async (req, res) => {
   try {
     const user = await User.findByIdAndDelete(req.params.id);
-    if (!user) {
-      console.warn(`[USERS] deleteUser — not found, id: ${req.params.id}`);
-      return res.status(404).json({ message: 'User not found' });
-    }
-    console.log(`[USERS] Deleted user — id: ${req.params.id}`);
+    if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ message: 'User deleted' });
   } catch (err) {
     console.error(`[USERS] deleteUser failed — id: ${req.params.id} — ${err.stack || err.message}`);
@@ -91,7 +76,7 @@ exports.groupedByInterests = async (req, res) => {
     ]);
     res.json(result);
   } catch (err) {
-    console.error(`[USERS] groupedByInterests aggregation failed — ${err.stack || err.message}`);
+    console.error(`[USERS] groupedByInterests failed — ${err.stack || err.message}`);
     res.status(500).json({ message: err.message });
   }
 };
