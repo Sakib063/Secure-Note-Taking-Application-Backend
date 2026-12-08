@@ -31,9 +31,9 @@ const userSchema = new mongoose.Schema({
   },
 });
 
-
-userSchema.index({ email: 1 }, { unique: true }); 
-userSchema.index({ interests: 1 });               
+userSchema.index({ email: 1 }, { unique: true });
+userSchema.index({ name: 'text' });
+userSchema.index({ interests: 1 });
 
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;

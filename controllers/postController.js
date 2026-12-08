@@ -31,10 +31,14 @@ exports.createPost = async (req, res) => {
 
 exports.getUserPosts = async (req, res) => {
   try {
-    const userId = new mongoose.Types.ObjectId(req.params.userId);
+    const param = req.params.userId;
+    const isId  = mongoose.Types.ObjectId.isValid(param);
+    const match = isId
+      ? { _id: new mongoose.Types.ObjectId(param) }
+      : { $text: { $search: param } };
 
     const result = await User.aggregate([
-      { $match: { _id: userId } },
+      { $match: match },
       {
         $lookup: {
           from: 'posts',
@@ -49,7 +53,7 @@ exports.getUserPosts = async (req, res) => {
     if (!result.length) return res.status(404).json({ message: 'User not found' });
     res.json(result[0]);
   } catch (err) {
-    console.error(`[POSTS] getUserPosts failed — userId: ${req.params.userId} — ${err.stack || err.message}`);
+    console.error(`[POSTS] getUserPosts failed — param: ${req.params.userId} — ${err.stack || err.message}`);
     res.status(500).json({ message: err.message });
   }
 };
