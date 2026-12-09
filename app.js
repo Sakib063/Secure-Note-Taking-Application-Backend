@@ -1,6 +1,6 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
+const connectDB = require('./db');
 require('dotenv').config();
 
 const app = express();
@@ -13,8 +13,17 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-
 app.use(express.json());
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('[DB] Failed to connect —', err.message);
+    res.status(500).json({ message: 'Database connection failed' });
+  }
+});
 
 app.use('/api/auth',  require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
@@ -26,10 +35,6 @@ app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use((err, req, res, next) => {
   console.error(`[ERROR] ${req.method} ${req.originalUrl} —`, err.stack || err.message);
   res.status(err.status || 500).json({ message: err.message || 'Internal server error' });
-});
-
-mongoose.connect(process.env.MONGO_URI).catch((err) => {
-  console.error('[DB] Connection failed —', err.stack || err.message);
 });
 
 if (process.env.NODE_ENV !== 'production') {
