@@ -9,7 +9,7 @@ exports.listPosts = async (req, res) => {
     const skip  = (page - 1) * limit;
 
     const [posts, total] = await Promise.all([
-      Post.find().populate('userId', 'name email').skip(skip).limit(limit),
+      Post.find().skip(skip).limit(limit),
       Post.countDocuments(),
     ]);
     res.json({ total, page, limit, posts });
@@ -32,7 +32,7 @@ exports.createPost = async (req, res) => {
 exports.getUserPosts = async (req, res) => {
   try {
     const param = req.params.userId;
-    const isId  = mongoose.Types.ObjectId.isValid(param);
+    const isId  = /^[a-fA-F0-9]{24}$/.test(param);
     const match = isId
       ? { _id: new mongoose.Types.ObjectId(param) }
       : { $text: { $search: param } };
