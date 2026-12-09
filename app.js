@@ -25,6 +25,12 @@ app.use(async (req, res, next) => {
   }
 });
 
+app.get('/api/health', (req, res) => {
+  const mongoose = require('mongoose');
+  const state = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+  res.json({ status: 'ok', db: state[mongoose.connection.readyState] });
+});
+
 app.use('/api/auth',  require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/notes', require('./routes/notes'));
