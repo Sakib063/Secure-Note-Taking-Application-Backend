@@ -13,7 +13,6 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 
 app.use(express.json());
 
@@ -29,14 +28,13 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ message: err.message || 'Internal server error' });
 });
 
-const PORT = process.env.PORT || 5000;
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log('[DB] MongoDB connected');
-    app.listen(PORT, () => console.log(`[SERVER] Running on port ${PORT}`));
-  })
-  .catch((err) => {
-    console.error('[DB] Connection failed —', err.stack || err.message);
-    process.exit(1);
-  });
+mongoose.connect(process.env.MONGO_URI).catch((err) => {
+  console.error('[DB] Connection failed —', err.stack || err.message);
+});
+
+if (process.env.NODE_ENV !== 'production') {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => console.log(`[SERVER] Running on port ${PORT}`));
+}
+
+module.exports = app;
